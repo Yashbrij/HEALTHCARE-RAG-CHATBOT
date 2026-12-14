@@ -1,22 +1,130 @@
-# Healthcare Awareness RAG Chatbot
+# Build-a-Complete-Medical-Chatbot-with-LLMs-LangChain-Pinecone-Flask-AWS
 
-FastAPI + RAG (ChromaDB + Claude) + multilingual translation middleware + Telegram bot, containerised with Docker.
+# How to run?
+### STEPS:
 
-## Flow
-Telegram -> bot -> POST /chat -> detect language -> translate to English -> emergency check
--> retrieve top-k chunks -> Claude answers from context only (with citations) -> translate back -> reply + sources
+Clone the repository
 
-## Run
-1. `cp .env.example .env` and fill in ANTHROPIC_API_KEY and TELEGRAM_BOT_TOKEN (create the bot with @BotFather)
-2. Add trusted documents (.md/.txt) to `data/docs/` (start with `# Title` and a `Source: <url>` line)
-3. `docker compose up --build`
-4. Test the API: `curl -X POST localhost:8000/chat -H "Content-Type: application/json" -d '{"message":"डेंगू के लक्षण क्या हैं?"}'`
-5. Re-index after adding docs: `curl -X POST localhost:8000/ingest`
-
-## Local (no Docker)
+```bash
+git clonehttps://github.com/entbappy/Build-a-Complete-Medical-Chatbot-with-LLMs-LangChain-Pinecone-Flask-AWS.git
 ```
+### STEP 01- Create a conda environment after opening the repository
+
+```bash
+conda create -n medibot python=3.10 -y
+```
+
+```bash
+conda activate medibot
+```
+
+
+### STEP 02- install the requirements
+```bash
 pip install -r requirements.txt
-python -m scripts.ingest
-uvicorn app.main:app --reload
-python -m bot.telegram_bot   # in another terminal, API_URL=http://localhost:8000
 ```
+
+
+### Create a `.env` file in the root directory and add your Pinecone & openai credentials as follows:
+
+```ini
+PINECONE_API_KEY = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+OPENAI_API_KEY = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+```
+
+
+```bash
+# run the following command to store embeddings to pinecone
+python store_index.py
+```
+
+```bash
+# Finally run the following command
+python app.py
+```
+
+Now,
+```bash
+open up localhost:
+```
+
+
+### Techstack Used:
+
+- Python
+- LangChain
+- Flask
+- GPT
+- Pinecone
+
+
+
+# AWS-CICD-Deployment-with-Github-Actions
+
+## 1. Login to AWS console.
+
+## 2. Create IAM user for deployment
+
+	#with specific access
+
+	1. EC2 access : It is virtual machine
+
+	2. ECR: Elastic Container registry to save your docker image in aws
+
+
+	#Description: About the deployment
+
+	1. Build docker image of the source code
+
+	2. Push your docker image to ECR
+
+	3. Launch Your EC2 
+
+	4. Pull Your image from ECR in EC2
+
+	5. Lauch your docker image in EC2
+
+	#Policy:
+
+	1. AmazonEC2ContainerRegistryFullAccess
+
+	2. AmazonEC2FullAccess
+
+	
+## 3. Create ECR repo to store/save docker image
+    - Save the URI: 315865595366.dkr.ecr.us-east-1.amazonaws.com/medicalbot
+
+	
+## 4. Create EC2 machine (Ubuntu) 
+
+## 5. Open EC2 and Install docker in EC2 Machine:
+	
+	
+	#optinal
+
+	sudo apt-get update -y
+
+	sudo apt-get upgrade
+	
+	#required
+
+	curl -fsSL https://get.docker.com -o get-docker.sh
+
+	sudo sh get-docker.sh
+
+	sudo usermod -aG docker ubuntu
+
+	newgrp docker
+	
+# 6. Configure EC2 as self-hosted runner:
+    setting>actions>runner>new self hosted runner> choose os> then run command one by one
+
+
+# 7. Setup github secrets:
+
+   - AWS_ACCESS_KEY_ID
+   - AWS_SECRET_ACCESS_KEY
+   - AWS_DEFAULT_REGION
+   - ECR_REPO
+   - PINECONE_API_KEY
+   - OPENAI_API_KEY
